@@ -17,8 +17,9 @@ p{margin:0}.mut{color:var(--mut);font-size:.88rem}
 .panel{margin:14px 0;display:flex;flex-direction:column;gap:12px}
 .lab{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin-bottom:5px;display:block}
 .lab b{color:var(--fg);font-size:.95rem;letter-spacing:0;text-transform:none;margin-left:6px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 13px;min-height:40px;cursor:pointer}
+.chips{display:flex;flex-wrap:nowrap;gap:4px}
+#cap:empty{display:none}
+button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 4px;min-height:40px;cursor:pointer;flex:1 1 auto;min-width:0;white-space:nowrap;font-size:clamp(.72rem,3.5vw,.9rem)}
 button[aria-pressed="true"]{background:var(--sea);border-color:var(--sea);color:var(--on);font-weight:600}
 button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,.pin:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 input[type=time]{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
@@ -69,6 +70,7 @@ summary{cursor:pointer;color:var(--sea);padding-block:6px}
 a{color:var(--sea)}
 footer{margin-top:22px;display:flex;flex-direction:column;gap:8px}
 .sunf{fill:var(--sun)}.sunl{stroke:var(--sun);stroke-width:2;stroke-linecap:round}.cld{fill:var(--cloud)}.dr{stroke:var(--rain);stroke-width:2;stroke-linecap:round}.fg{stroke:var(--cloud);stroke-width:2.4;stroke-linecap:round}.sn{fill:var(--rain)}
+@media (max-width:350px){.strip{gap:2px}.strip .wx{width:26px;height:26px}.strip .wind{width:22px;height:22px}.strip .mini{width:18px;height:18px}.slot{gap:2px;font-size:.88rem}.strip .drive{font-size:.88rem}li{padding-inline:10px}}
 </style>
 <main>
 <h1>Canterbury swim spots</h1>
@@ -90,12 +92,7 @@ footer{margin-top:22px;display:flex;flex-direction:column;gap:8px}
  <path class="lake" id="lakes"/><path class="river" id="rivers"/><g id="labels"></g><g id="pins"></g></svg>
  <div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button></div></div>
  <div class="legend"><span><i class="dot Best"></i>Best</span><span><i class="dot Better"></i>Better</span><span><i class="dot Good"></i>Good</span><span><i class="dot Skip"></i>Skip</span><span>◆ Casebrook</span></div>
- <div class="windkey"><span>Wind</span><span>light</span><i class="ramp"></i><span>strong</span></div>
- <p class="mut">On each spot, left to right: weather, air temperature, water temperature (colour only), wind direction, and drive time in minutes. Drag the map to move it, and pinch or use + and − to zoom. Names appear when you zoom in close.</p>
- <p class="mut">Wind arrows point the way the wind is blowing. Green is under 10 km/h, purple is 55 km/h or more.</p>
- <div class="tkey" aria-label="Air temperature colours"><span>Air</span><span><i style="background:#8a9aa0"></i>10° or less</span><span><i style="background:#3f87c7"></i>11–18°</span><span><i style="background:#e0a800"></i>19–24°</span><span><i style="background:#d93a2f"></i>25°+</span></div>
- <div class="tkey" aria-label="Water temperature colours"><span>Water</span><span><i style="background:#3f87c7"></i>15° or less</span><span><i style="background:#e0a800"></i>16–18°</span><span><i style="background:#d93a2f"></i>19°+</span></div>
- <p class="mut" id="cap" role="status">Tap a dot to jump to that spot.</p>
+ <p class="mut" id="cap" role="status"></p>
 </section>
 
 <section class="panel" id="live" hidden>
@@ -200,7 +197,7 @@ let WX=null,SEA=null,DATES=[],ROUTED=false;
 const DRIVE=SPOTS.map(s=>s[8]);
 const NS="http://www.w3.org/2000/svg",KX=0.7254;
 const px=lon=>(lon-165.9)*KX*100,py=lat=>(-lat-40.4)*100;
-const VIEWS={island:["South Island",166.2,174.6,-40.4,-46.8],canterbury:["Canterbury",170.2,174.2,-42.6,-45.0],city:["Christchurch and Banks Peninsula",172.42,173.28,-43.33,-43.95]};
+const VIEWS={island:["South Island",166.2,174.6,-40.4,-46.8],canterbury:["Canterbury",170.2,174.2,-42.6,-45.0],city:["Christchurch",172.42,173.28,-43.33,-43.95]};
 const WXI={
  sun:'<circle class="sunf" cx="16" cy="16" r="6"/><path class="sunl" d="M16 4v3M16 25v3M4 16h3M25 16h3M7.5 7.5l2.1 2.1M22.4 22.4l2.1 2.1M7.5 24.5l2.1-2.1M22.4 9.6l2.1-2.1"/>',
  part:'<circle class="sunf" cx="12" cy="12" r="5"/><path class="sunl" d="M12 3v2M3 12h2M5.6 5.6l1.4 1.4M18.4 5.6L17 7M12 21v0"/><path class="cld" transform="translate(3 3)" d="M9 24h13a5 5 0 0 0 .6-9.96A7 7 0 0 0 9.3 15 4.5 4.5 0 0 0 9 24z"/>',
@@ -299,7 +296,7 @@ function render(){
  drawMap(all);
  const rows=all.filter(x=>!x.out).sort((a,b)=>TIER[a.label]-TIER[b.label]||a.d-b.d||b.r.score-a.r.score);
  const sel=all.find(x=>x.s[0]===S.sel&&!x.out);
- $("cap").textContent=sel?sel.s[0]+" · "+sel.label+" · "+fmt(sel.d)+" from Casebrook":"Tap a dot to jump to that spot.";
+ $("cap").textContent=sel?sel.s[0]+" · "+sel.label+" · "+fmt(sel.d)+" from Casebrook":"";
  $("count").textContent=rows.length?rows.length+" of "+all.length+" spots within "+(S.maxH>=3?"3 h":fmt(S.maxH))+", best first and nearest first.":"";
  const items=rows.map(({s,c,r,label,d})=>{
   const li=el("li",S.sel===s[0]?"sel":"");li.dataset.n=s[0];
@@ -379,7 +376,7 @@ async function start(){
  $("alpsF").setAttribute("d",TERR.ALPSD);$("alps").setAttribute("d",TERR.ALPSD);$("banksF").setAttribute("d",TERR.BANKSD);$("banksH").setAttribute("d",TERR.BANKSD);
  $("lakes").setAttribute("d",TERR.LAKED);$("rivers").setAttribute("d",TERR.RIVERD);
  chips("views",VIEWITEMS,"view");setupMap();
- chips("types",[["All","All"],["Beaches","Sea"],["Harbour bays","Harbour"],["Rivers and lakes","Fresh"]],"type");
+ chips("types",[["All","All"],["Beaches","Sea"],["Harbour bays","Harbour"],["Rivers, lakes","Fresh"]],"type");
  try{const v=parseFloat(localStorage.getItem("swim-maxh"));if(v>=0.25)S.maxH=Math.min(v,3)}catch(e){}
  $("maxh").value=S.maxH;
  $("maxh").oninput=e=>{S.maxH=parseFloat(e.target.value);try{localStorage.setItem("swim-maxh",S.maxH)}catch(x){}render()};
