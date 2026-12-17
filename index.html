@@ -35,7 +35,7 @@ input[type=range]{width:100%;min-height:40px;accent-color:var(--sea);margin:0}
 #labels text{pointer-events:none;paint-order:stroke;stroke:var(--card);stroke-opacity:.75;stroke-linejoin:round}
 .pl{fill:var(--lbl)}.rv{fill:var(--rivertxt);font-style:italic}.sea{fill:var(--rivertxt);font-style:italic;letter-spacing:.12em}.mtl{fill:var(--lbl);font-style:italic}
 .land{fill:var(--land);stroke:var(--landline);stroke-width:.4;vector-effect:non-scaling-stroke}
-.pin{cursor:pointer}.pin.out{opacity:.22;pointer-events:none}
+.pin{cursor:pointer}.pin.out{opacity:.3}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;color:var(--mut)}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .dot{width:11px;height:11px;border-radius:50%;display:inline-block;border:1.5px solid var(--card);box-shadow:0 0 0 1px var(--line)}
@@ -79,8 +79,8 @@ footer{margin-top:22px;display:flex;flex-direction:column;gap:8px}
 <section class="panel">
  <div>
   <label class="lab" for="maxh">Longest drive from Casebrook<b id="maxv"></b></label>
-  <input type="range" id="maxh" min="0.25" max="3" step="0.25" value="2">
-  <div class="ticks" aria-hidden="true"><span>15 min</span><span>1 h</span><span>2 h</span><span>3 h</span></div>
+  <input type="range" id="maxh" min="0.25" max="4" step="0.25" value="3">
+  <div class="ticks" aria-hidden="true"><span>15 min</span><span>1 h</span><span>2 h</span><span>3 h</span><span>4 h</span></div>
   <p class="mut" id="dnote"></p>
  </div>
 </section>
@@ -105,11 +105,11 @@ footer{margin-top:22px;display:flex;flex-direction:column;gap:8px}
  <div><label class="lab" for="swim">I'm swimming at</label><input type="time" id="swim" value="14:00"></div>
  <div><label class="lab" for="high">A high tide that day (optional)</label><input type="time" id="high"></div>
 </section>
-<section class="panel"><div class="chips" id="types" aria-label="Type of water"></div></section>
+<section class="panel"><div><div class="lab">Type</div><div class="chips" id="types" aria-label="Type of water"></div></div></section>
 <p class="mut" id="count"></p>
 <ol id="list"></ol>
 <footer class="mut">
- <p><b>Before you get in:</b> check water quality on <a href="https://www.lawa.org.nz/swim" target="_blank" rel="noopener">LAWA Can I Swim Here?</a> (www.lawa.org.nz/swim). Avoid swimming for two or three days after heavy rain, and stay out if you see toxic algae. Best, Better and Good here are about wind, tide, weather and water temperature only.</p>
+ <p><b>Before you get in:</b> check water quality on <a href="https://www.lawa.org.nz/swim" target="_blank" rel="noopener">LAWA Can I Swim Here?</a> (www.lawa.org.nz/swim). Avoid swimming for two or three days after heavy rain, and stay out if you see toxic algae. Best, Better, Good and Skip compare the air temperature and wind speed with a typical Canterbury summer day. They say nothing about water quality.</p>
  <p>Rivers to avoid on their long-term grades: Hurunui at SH7, Selwyn at Upper Huts and Ashburton at SH1.</p>
  <p>Shelter and tide ratings are estimates from each spot's position, not surveyed. Sea temperature and tides come from an ocean model that is rough close to shore, so don't use them for boating. Diamond Harbour times are by road, not the ferry.</p>
  <p>River temperatures come from <a href="https://www.ecan.govt.nz/data/riverflow" target="_blank" rel="noopener">Environment Canterbury river data</a> where a site reports them. Cold snowmelt rivers such as the Rakaia are usually much colder than the sea.</p>
@@ -192,12 +192,12 @@ function windIcon(c){const s=document.createElementNS(NS,"svg");s.setAttribute("
 const TEMP={};
 const DIRS=["N","NE","E","SE","S","SW","W","NW"];
 const $=id=>document.getElementById(id);
-const S={day:0,hour:12,type:"All",dir:"NE",speed:15,view:"island",maxH:2,sel:null};
+const S={day:0,hour:12,type:"All",dir:"NE",speed:15,view:"canterbury",maxH:3,sel:null};
 let WX=null,SEA=null,DATES=[],ROUTED=false;
 const DRIVE=SPOTS.map(s=>s[8]);
 const NS="http://www.w3.org/2000/svg",KX=0.7254;
 const px=lon=>(lon-165.9)*KX*100,py=lat=>(-lat-40.4)*100;
-const VIEWS={island:["South Island",166.2,174.6,-40.4,-46.8],canterbury:["Canterbury",170.2,174.2,-42.6,-45.0],city:["Christchurch",172.42,173.28,-43.33,-43.95]};
+const VIEWS={canterbury:["Canterbury",170.2,174.2,-42.6,-45.0],city:["Christchurch & Banks",172.42,173.28,-43.33,-43.95]};
 const WXI={
  sun:'<circle class="sunf" cx="16" cy="16" r="6"/><path class="sunl" d="M16 4v3M16 25v3M4 16h3M25 16h3M7.5 7.5l2.1 2.1M22.4 22.4l2.1 2.1M7.5 24.5l2.1-2.1M22.4 9.6l2.1-2.1"/>',
  part:'<circle class="sunf" cx="12" cy="12" r="5"/><path class="sunl" d="M12 3v2M3 12h2M5.6 5.6l1.4 1.4M18.4 5.6L17 7M12 21v0"/><path class="cld" transform="translate(3 3)" d="M9 24h13a5 5 0 0 0 .6-9.96A7 7 0 0 0 9.3 15 4.5 4.5 0 0 0 9 24z"/>',
@@ -241,15 +241,17 @@ function conditions(i){
  if(SPOTS[i][2]==="Fresh"&&TEMP[SPOTS[i][0]]!=null)c.water=TEMP[SPOTS[i][0]];
  return c}
 function rate(s,c){
- const onshore=s[5].split(" ").includes(c.dir),why=[];let score=100;
- if(c.speed>=8&&onshore){score-=c.speed*1.8;why.push("wind blows onshore, expect chop")}
- else{score-=c.speed*(s[2]==="Fresh"?0.9:0.6);why.push(c.speed<8?"light wind":onshore?"onshore":"not onshore")}
- if(c.speed>=30&&!onshore&&s[2]!=="Fresh")why.push("strong wind can carry floats out");
- if(s[6]){if(c.gap==null){why.push("best near high tide")}else if(c.gap>3){score-=35;why.push("near low tide, likely shallow or muddy")}else{why.push("good tide")}}
- if(c.water!=null&&c.water<16)score-=(16-c.water)*3;
- if(c.rain>=10)score-=45;
- if(c.code!=null&&c.code>=51)score-=15;
- if(c.air!=null&&c.air<15)score-=10;
+ // Scored against a typical Canterbury summer day (afternoon highs about 22°C, wind about 15 km/h):
+ // 25°C or more and under 8 km/h is a perfect 100. An average summer day lands in Better.
+ const onshore=s[5].split(" ").includes(c.dir),why=[],air=c.air,sp=c.speed;let score=100;
+ if(air!=null)score-=Math.max(0,25-air)*5;
+ score-=Math.max(0,sp-8)*2.2;
+ const a=air==null?"":air>=25?"hot":air>=22?"warm":air>=18?"mild":air>=14?"cool":"cold";
+ const w=sp<=8?"light wind":sp<=18?"moderate wind":sp<=30?"windy":"very windy";
+ why.push(a?a+", "+w:w);
+ if(sp>=15&&onshore)why.push("wind blows onshore, expect chop");
+ if(sp>=30&&!onshore&&s[2]!=="Fresh")why.push("strong wind can carry floats out");
+ if(s[6]){if(c.gap==null)why.push("best near high tide");else if(c.gap>3)why.push("near low tide, likely shallow or muddy");else why.push("good tide")}
  if(AVOID.has(s[0]))why.unshift("marked unsuitable for swimming");
  const label=AVOID.has(s[0])?"Skip":score>=80?"Best":score>=60?"Better":score>=40?"Good":"Skip";
  return{score,why,label}}
@@ -290,14 +292,14 @@ function drawMap(items){LAST=items;
 }
 function render(){
  const open=new Set([...document.querySelectorAll("details[open]")].map(d=>d.dataset.n));
- $("maxv").textContent=S.maxH>=3?"3 h or more":"up to "+fmt(S.maxH);
+ $("maxv").textContent=S.maxH>=4?"4 h or more":"up to "+fmt(S.maxH);
  const all=SPOTS.map((s,i)=>{const c=conditions(i);if(!c)return null;const r=rate(s,c);
   return{s,c,r,label:r.label,d:DRIVE[i],t:0,out:DRIVE[i]>S.maxH+0.001||(S.type!=="All"&&s[2]!==S.type)}}).filter(Boolean);
  drawMap(all);
  const rows=all.filter(x=>!x.out).sort((a,b)=>TIER[a.label]-TIER[b.label]||a.d-b.d||b.r.score-a.r.score);
- const sel=all.find(x=>x.s[0]===S.sel&&!x.out);
- $("cap").textContent=sel?sel.s[0]+" · "+sel.label+" · "+fmt(sel.d)+" from Casebrook":"";
- $("count").textContent=rows.length?rows.length+" of "+all.length+" spots within "+(S.maxH>=3?"3 h":fmt(S.maxH))+", best first and nearest first.":"";
+ const sel=all.find(x=>x.s[0]===S.sel);
+ $("cap").textContent=sel?(sel.out?sel.s[0]+" · "+fmt(sel.d)+" drive · "+(sel.d>S.maxH+0.001?"beyond your drive limit":"hidden by the Type filter"):sel.s[0]+" · "+sel.label+" · "+fmt(sel.d)+" from Casebrook"):"";
+ $("count").textContent=rows.length?rows.length+" of "+all.length+" spots within "+(S.maxH>=4?"4 h":fmt(S.maxH))+", best first and nearest first.":"";
  const items=rows.map(({s,c,r,label,d})=>{
   const li=el("li",S.sel===s[0]?"sel":"");li.dataset.n=s[0];
   const k=WX?wxKind(c.code):null;
@@ -377,7 +379,7 @@ async function start(){
  $("lakes").setAttribute("d",TERR.LAKED);$("rivers").setAttribute("d",TERR.RIVERD);
  chips("views",VIEWITEMS,"view");setupMap();
  chips("types",[["All","All"],["Beaches","Sea"],["Harbour bays","Harbour"],["Rivers, lakes","Fresh"]],"type");
- try{const v=parseFloat(localStorage.getItem("swim-maxh"));if(v>=0.25)S.maxH=Math.min(v,3)}catch(e){}
+ try{const v=parseFloat(localStorage.getItem("swim-maxh"));if(v>=0.25)S.maxH=Math.min(v,4)}catch(e){}
  $("maxh").value=S.maxH;
  $("maxh").oninput=e=>{S.maxH=parseFloat(e.target.value);try{localStorage.setItem("swim-maxh",S.maxH)}catch(x){}render()};
  render();
